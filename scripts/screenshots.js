@@ -11,8 +11,8 @@ app.setPath('userData', fs.mkdtempSync(path.join(os.tmpdir(), 'nandor-shots-')))
 
 const converter = 's2 = /e2·e1 + e2·/e1·/e0\ns1 = e1·/e0 + e2·/e1·e0\ns0 = e2·/e0 + e2·e1';
 const shots = [
-  ['equations-light', 'light', { source: converter, dismissed: ['s0 = e2·/e0 + e2·e1'] }],
-  ['equations-dark', 'dark', { source: converter, dismissed: ['s0 = e2·/e0 + e2·e1'] }],
+  ['equations-light', 'light', { source: converter, together: true, dismissed: ['s0 = e2·/e0 + e2·e1'] }],
+  ['equations-dark', 'dark', { source: converter, together: true, dismissed: ['s0 = e2·/e0 + e2·e1'] }],
   ['shorter', 'light', { source: 'S = a·b + a·/b·c' }],
   ['table', 'light', { source: 'V = a·b + a·c + b·c', tab: 'table' }],
   ['european', 'light', { source: 'S = A ⊕ B ⊕ Cin\nCout = A·B + Cin·(A ⊕ B)', together: true, symbols: 'european' }],
@@ -39,5 +39,11 @@ app.whenReady().then(async () => {
     fs.writeFileSync(path.join(out, `${name}.png`), (await win.webContents.capturePage()).toPNG());
     console.log(name);
   }
+  // What Nandor really exports, shown in the README as is.
+  await win.webContents.executeJavaScript(`localStorage.setItem('nandor', ${JSON.stringify(JSON.stringify({ source: 'S = a·b + /c', withTable: true }))})`);
+  await win.loadFile(page);
+  const png = await win.webContents.executeJavaScript('toPng(exportPicture()).then((data) => Array.from(new Uint8Array(data)))');
+  fs.writeFileSync(path.join(out, 'result.png'), Buffer.from(png));
+  console.log('result');
   app.quit();
 });

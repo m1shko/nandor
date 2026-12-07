@@ -12,12 +12,27 @@ Clean logic gate diagrams from a Boolean equation or a truth table, ready to dro
 ![Platforms](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[**Download**](#-install) · [Features](#-features) · [Writing equations](#%EF%B8%8F-writing-equations) · [Development](#%EF%B8%8F-development)
+[**Download**](#-install) · [Features](#-features) · [How to use it](#-how-to-use-it) · [Writing equations](#%EF%B8%8F-writing-equations) · [FAQ](#-faq) · [Development](#%EF%B8%8F-development)
 
 <br />
 
-<img src="docs/screenshots/equations-light.png" width="760" alt="Three equations and their logic diagrams in Nandor" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/equations-dark.png" />
+  <img src="docs/screenshots/equations-light.png" width="760" alt="Three equations and their logic diagram in Nandor" />
+</picture>
 
+</div>
+
+Type this:
+
+```
+S = a·b + /c
+```
+
+Get this, ready to paste into your document:
+
+<div align="center">
+<img src="docs/screenshots/result.png" width="640" alt="The exported image: logic diagram, equation and truth table of S = a·b + /c" />
 </div>
 
 ## ✨ Features
@@ -51,12 +66,20 @@ Head to [**Releases**](https://github.com/m1shko/nandor/releases/latest) and gra
 | Linux: Ubuntu, Debian, Mint… | `nandor_x.y.z_amd64.deb` |
 | Linux: any other distribution | `Nandor-x.y.z.AppImage` |
 
+Nothing else to install. `SHA256SUMS.txt` lists the checksum of every file.
+
 > [!NOTE]
 > **First launch on macOS:** go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to Nandor.
 >
 > **On Windows:** click **More info → Run anyway** on the SmartScreen window.
 >
-> **On Linux:** install the `.deb` with `sudo apt install ./nandor_x.y.z_amd64.deb`. For the AppImage, make it executable (`chmod +x Nandor-x.y.z.AppImage`) and run it. On Ubuntu 24.04 and later the AppImage may refuse to start because of a sandbox restriction: use the `.deb` there.
+> **On Linux:** install the `.deb` with `sudo apt install ./nandor_x.y.z_amd64.deb`. For the AppImage, make it executable (`chmod +x Nandor-x.y.z.AppImage`) and run it. On Ubuntu 24.04 and later the AppImage may refuse to start because of a sandbox restriction: use the `.deb` there, or run the AppImage with `--no-sandbox`.
+
+## 🚀 How to use it
+
+1. **Type your equations**, one per line, or open the **Truth table** tab and click the outputs. New to it? Pick one of the **Examples**.
+2. **Check the suggestion**, if there is one: **Use it** takes the shorter equation, **Keep mine** leaves yours alone.
+3. **Click Export image**, tick what you want in the picture, then save it as PNG or SVG, or copy it.
 
 ## ✏️ Writing equations
 
@@ -82,9 +105,49 @@ s0 = e2·(e1 + /e0)
 | <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>E</kbd> | Export image |
 | <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>,</kbd> | Settings |
 
+## ❓ FAQ
+
+<details>
+<summary><b>PNG or SVG?</b></summary>
+
+**PNG** works everywhere: Word, Google Docs, a chat. **SVG** stays sharp at any size and can be edited in Inkscape, Illustrator or Figma.
+</details>
+
+<details>
+<summary><b>The suggestion isn't a sum of products</b></summary>
+
+Nandor suggests the form with the fewest inputs and gates, which can be a factored form like `e2·(e1 + /e0)` or an XOR. If you need a sum of products, click **Keep mine**. Equations made from the **Truth table** tab are always the shortest sum of products.
+</details>
+
+<details>
+<summary><b>Can I move the gates around?</b></summary>
+
+No, Nandor places everything for you. To adjust a diagram by hand, export it as SVG and open it in a vector editor.
+</details>
+
+<details>
+<summary><b>Does it simulate the circuit?</b></summary>
+
+No. Nandor draws circuits; the truth table shows what they do.
+</details>
+
+<details>
+<summary><b>Does anything leave my computer?</b></summary>
+
+No. Nandor has no account and no tracking, and works without the internet.
+</details>
+
+<details>
+<summary><b>What about Intel Macs?</b></summary>
+
+There is no ready-made build yet, but Nandor runs from source (see below), and `npm run dist:mac` on an Intel Mac produces an Intel build.
+</details>
+
+Something wrong or missing? [Open an issue](https://github.com/m1shko/nandor/issues) with the equation you typed.
+
 ## 🛠️ Development
 
-You need [Node.js](https://nodejs.org) 22 or later.
+Nandor is an [Electron](https://www.electronjs.org/) app with no other runtime dependency. You need [Node.js](https://nodejs.org) 22 or later.
 
 ```bash
 git clone https://github.com/m1shko/nandor.git
