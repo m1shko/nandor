@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'" />
+    <title>Nandor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <rect width="100" height="100" rx="23" fill="#1F3FA8" />
+        <g fill="none" stroke="#FBFAF5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M39 69V85M57 69V85" /><path d="M28 69V58A20 20 0 0 1 68 58V69Z" fill="#FBFAF5" /><path d="M48 38V30" /><circle cx="48" cy="22" r="7.5" />
+        </g>
+        <path d="M59 17L73 22.5L59 27Z" fill="#F5A524" />
+      </svg>
+      <h1>Nandor</h1>
+      <span class="space"></span>
+      <button id="open-settings" class="quiet" data-t>Settings</button>
+      <button id="open-export" class="primary" data-t>Export image</button>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-equations" aria-controls="equations" data-t>Equations</button>
+          <button role="tab" id="tab-table" aria-controls="table" data-t>Truth table</button>
+          <span class="space"></span>
+          <select id="examples" aria-label="Examples" data-t-attr="aria-label"></select>
+        </div>
+
+        <div id="equations" role="tabpanel" aria-labelledby="tab-equations">
+          <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" rows="5" placeholder="S = a·b + /c" aria-label="Equations, one per line" data-t-attr="aria-label"></textarea>
+          <div class="keys">
+            <button data-insert="/"><b>/</b> <span data-t>not</span></button>
+            <button data-insert="·"><b>·</b> <span data-t>and</span></button>
+            <button data-insert=" + "><b>+</b> <span data-t>or</span></button>
+            <button data-insert=" ⊕ "><b>⊕</b> <span data-t>xor</span></button>
+            <button data-insert="()"><b>( )</b></button>
+          </div>
+          <ul id="errors" role="status"></ul>
+          <p class="hint" data-t>One equation per line. You can also type a', !a, a*b, a &amp; b, a | b, a ^ b, or the words not, and, or, xor, nand, nor, xnor.</p>
+        </div>
+
+        <div id="table" role="tabpanel" aria-labelledby="tab-table">
+          <div class="fields">
+            <label><span data-t>Inputs</span><input id="inputs" spellcheck="false" autocomplete="off" placeholder="a, b, c" /></label>
+            <label><span data-t>Outputs</span><input id="outputs" spellcheck="false" autocomplete="off" placeholder="S" /></label>
+          </div>
+          <p id="table-error" class="error" role="status"></p>
+          <div id="grid"></div>
+          <p class="hint" data-t>Click an output to change it: 0, 1, then X when the value doesn't matter.</p>
+        </div>
+
+        <div id="suggestions" aria-live="polite"></div>
+      </section>
+
+      <section class="sheet">
+        <div class="view">
+          <div class="switch" id="layout" role="group" aria-label="Layout" data-t-attr="aria-label">
+            <button data-together="" data-t>One per output</button>
+            <button data-together="1" data-t>All together</button>
+          </div>
+        </div>
+        <div id="drawing"></div>
+        <p id="empty" data-t>Type an equation and its diagram shows up here.</p>
+      </section>
+    </main>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title" data-t>Settings</h2>
+      <fieldset>
+        <legend data-t>Gate symbols</legend>
+        <label class="choice"><input type="radio" name="symbols" value="american" /><span data-t>American</span><span class="sample" data-sample="american"></span></label>
+        <label class="choice"><input type="radio" name="symbols" value="european" /><span data-t>European</span><span class="sample" data-sample="european"></span></label>
+      </fieldset>
+      <div class="actions"><button class="primary" data-close data-t>Done</button></div>
+    </dialog>
+
+    <dialog id="export" aria-labelledby="export-title">
+      <h2 id="export-title" data-t>Export image</h2>
+      <div id="preview"></div>
+      <div class="options">
+        <label><input type="checkbox" id="with-equations" /><span data-t>Equations</span></label>
+        <label><input type="checkbox" id="with-table" /><span data-t>Truth table</span></label>
+        <label><input type="checkbox" id="transparent" /><span data-t>Transparent background</span></label>
+      </div>
+      <p id="export-status" role="status"></p>
+      <div class="actions">
+        <button data-close class="quiet" data-t>Close</button>
+        <span class="space"></span>
+        <button id="save-svg" data-t>Save SVG</button>
+        <button id="copy" data-t>Copy</button>
+        <button id="save-png" class="primary" data-t>Save PNG</button>
+      </div>
+    </dialog>
+
+    <script src="i18n.js"></script>
+    <script src="logic.js"></script>
+    <script src="draw.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

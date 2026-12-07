@@ -16,6 +16,7 @@
   const GATE_WIDTH = 86; // the widest gate, without its bubble
   const BUBBLE = 6;
   const TOP = 142; // where gates start, below the input names and inverters
+  const TOP_PLAIN = 58; // the same without inverters
   const ROW = 26; // height of a lone wire
   const GAP = 18; // between two inputs of a gate that has gates behind it
   const JOG = 11; // between two vertical wires side by side
@@ -58,7 +59,7 @@
     });
     const bar = (item) => ({
       w: item.w + 2,
-      up: item.up + size * 0.22,
+      up: item.up + size * 0.3,
       draw: (x, y) => {
         const top = r(y - item.up - size * 0.16);
         return `${item.draw(x + 1, y)}<path d="M${r(x + 1)} ${top}H${r(x + item.w + 1)}" stroke="${color}" stroke-width="${r(size * 0.085)}" fill="none"/>`;
@@ -213,15 +214,22 @@
     (spot.children || []).forEach((child) => walk(child, visit));
   };
 
+  function invertedNames(node, found = new Set()) {
+    if (node.op === 'var' && node.neg) found.add(node.name);
+    (node.args || []).forEach((arg) => invertedNames(arg, found));
+    return found;
+  }
+
   // One set of inputs with one or more outputs. Returns { width, height, svg }.
   function circuit(outputs, options) {
-    const { measure, european, order, equations } = options;
+    const { measure, european, order, equations, inverted: withInverter } = options;
     const texts = outputs.map((output) => (equations ? equation(output, measure) : null));
     const constants = outputs.some((output) => output.expr.op === 'const');
 
     // Heights first: every output gets its own band.
     const anyInput = outputs.some((output) => Logic.variables(output.expr).size);
-    let top = anyInput ? TOP : 20;
+    let top = 20;
+    if (anyInput) top = outputs.some((output) => invertedNames(output.expr).size) ? TOP : TOP_PLAIN;
     const spots = outputs.map((output, i) => {
       const spot = place(output.expr, top);
       // A tall equation pushes the bands apart instead of overlapping.
@@ -277,8 +285,10 @@
         drop(at, 54 + 32 + BUBBLE * 2, inverted);
         const note = small.expression({ op: 'var', name, neg: true });
         labels.push(note.draw(at + 9, 124));
-        right = at + 9 + note.w;
       }
+      // Leave room for the inverter even when only another circuit of the
+      // picture has it, so that the inputs line up from one to the next.
+      if (withInverter.has(name)) right = Math.round(rail) + 65 + small.expression({ op: 'var', name, neg: true }).w;
       railX.set(name, entry);
       x = right + 30;
     }
@@ -375,7 +385,8 @@
   //   order         input names, in the order to draw them
   function draw(outputs, options) {
     const groups = options.together ? [outputs] : outputs.map((output) => [output]);
-    const blocks = groups.filter((group) => group.length).map((group) => circuit(group, options));
+    const inverted = new Set(outputs.flatMap((output) => [...invertedNames(output.expr)]));
+    const blocks = groups.filter((group) => group.length).map((group) => circuit(group, { ...options, inverted }));
     const margin = 24;
     const space = 30;
     const width = Math.max(0, ...blocks.map((block) => block.width));
@@ -407,7 +418,13 @@
     };
   }
 
-  const api = { draw, equation, FONT, _layout: { place, lanes, walk } };
+  // A small AND and OR, to show a style in the settings.
+  function sample(european) {
+    const gates = ['and', 'or'].map((op, i) => drawGate({ op }, 4 + i * 110, 4, 62, european).svg).join('');
+    return `<svg width="84" height="30" viewBox="0 0 204 70" font-family="${FONT}" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round">${gates}</g></svg>`;
+  }
+
+  const api = { draw, equation, sample, FONT, _layout: { place, lanes, walk } };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Draw = api;
 })(globalThis);

@@ -1,0 +1,53 @@
+{
+  "name": "nandor",
+  "productName": "Nandor",
+  "version": "1.0.0",
+  "description": "Type a Boolean equation or fill in a truth table, get a clean logic gate diagram.",
+  "homepage": "https://github.com/m1shko/nandor",
+  "main": "src/main/main.js",
+  "author": "m1shko",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
+    "icon": "electron scripts/icon.js",
+    "screenshots": "electron scripts/screenshots.js"
+  },
+  "devDependencies": {
+    "electron": "^45.2.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.m1shko.nandor",
+    "productName": "Nandor",
+    "afterSign": "scripts/sign-mac.js",
+    "directories": { "output": "dist" },
+    "files": ["src/**/*", "package.json"],
+    "mac": {
+      "category": "public.app-category.education",
+      "target": ["dmg", "zip"],
+      "icon": "build/icon.png",
+      "identity": null
+    },
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": ["deb", "AppImage"],
+      "icon": "build/icon.png",
+      "category": "Education",
+      "maintainer": "m1shko",
+      "synopsis": "Logic gate diagrams from equations and truth tables."
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
